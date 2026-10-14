@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
+#include "Core/FRProceduralSound.h"
 #include "Core/FRVisualUtils.h"
 #include "FiringRange.h"
 #include "Player/FRCharacter.h"
@@ -51,9 +52,37 @@ void AFRWeaponBase::BeginPlay()
 	Super::BeginPlay();
 
 	BuildWeaponMesh();
+	AssignDefaultSounds();
 
 	AmmoInMagazine = MagazineSize;
 	OnWeaponStateChanged.Broadcast();
+}
+
+void AFRWeaponBase::AssignDefaultSounds()
+{
+	// Only fill what nobody filled before. A Blueprint child or a designer with
+	// real audio files should always win over the generated waveforms.
+	if (!FireSound)
+	{
+		FireSound = FRSound::Get(GetFireSoundKind());
+	}
+	if (!ReloadSound)
+	{
+		ReloadSound = FRSound::Get(EFRSoundKind::Reload);
+	}
+	if (!EmptySound)
+	{
+		EmptySound = FRSound::Get(EFRSoundKind::EmptyClick);
+	}
+	if (!ImpactSound)
+	{
+		ImpactSound = FRSound::Get(EFRSoundKind::SurfaceImpact);
+	}
+}
+
+EFRSoundKind AFRWeaponBase::GetFireSoundKind() const
+{
+	return EFRSoundKind::PistolShot;
 }
 
 void AFRWeaponBase::Tick(float DeltaSeconds)

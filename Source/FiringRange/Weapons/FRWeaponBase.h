@@ -12,6 +12,9 @@
 class AFRCharacter;
 class AFRProjectile;
 class USoundBase;
+
+// Declared in Core/FRProceduralSound.h; only the .cpp files need the details.
+enum class EFRSoundKind : uint8;
 class UStaticMeshComponent;
 
 /** Raised once per trigger pull, carrying how many projectiles left the muzzle. */
@@ -291,8 +294,15 @@ protected:
 	float WalkBobAmount = 0.9f;
 
 	// -- Audio ----------------------------------------------------------------
-	// Every slot is optional. The project ships without audio assets, so a build
-	// that has none is silent rather than broken.
+	// Every slot is optional and starts empty. BeginPlay fills whatever is still
+	// empty with a waveform generated in code, so the game has sound without a
+	// single audio file in the repository. See Core/FRProceduralSound.h.
+
+	/** Fills the empty sound slots with generated waveforms. */
+	void AssignDefaultSounds();
+
+	/** Which generated shot each weapon uses. Overridden per weapon. */
+	virtual EFRSoundKind GetFireSoundKind() const;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Firing Range|Audio")
 	TObjectPtr<USoundBase> FireSound;

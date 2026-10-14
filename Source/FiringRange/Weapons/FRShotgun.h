@@ -28,4 +28,7 @@ protected:
 
 	/** Firing during a shell by shell reload aborts it and shoots what is loaded. */
 	virtual void HandleFireDenied() override;
+
+	/** Deeper and longer than the pistol: more powder, bigger bore. */
+	virtual EFRSoundKind GetFireSoundKind() const override;
 };

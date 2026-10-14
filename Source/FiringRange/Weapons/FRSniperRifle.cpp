@@ -2,6 +2,8 @@
 
 #include "Weapons/FRSniperRifle.h"
 
+#include "Core/FRProceduralSound.h"
+
 #include "Components/StaticMeshComponent.h"
 
 #include "Core/FRVisualUtils.h"
@@ -96,4 +98,9 @@ void AFRSniperRifle::BuildWeaponMesh()
 	ScopeMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(4.2f, 4.2f, 22.0f)));
 
 	MuzzlePoint->SetRelativeLocation(FVector(72.0f, 0.0f, 0.8f));
+}
+
+EFRSoundKind AFRSniperRifle::GetFireSoundKind() const
+{
+	return EFRSoundKind::RifleShot;
 }

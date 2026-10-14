@@ -29,6 +29,9 @@ public:
 protected:
 	virtual void BuildWeaponMesh() override;
 
+	/** A sharper crack with a longer tail than the other two. */
+	virtual EFRSoundKind GetFireSoundKind() const override;
+
 	/** Scope tube, drawn above the receiver. */
 	UPROPERTY(VisibleAnywhere, Category = "Firing Range|Weapon")
 	TObjectPtr<UStaticMeshComponent> ScopeMesh;

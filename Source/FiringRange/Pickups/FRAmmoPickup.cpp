@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
+#include "Core/FRProceduralSound.h"
 #include "Core/FRVisualUtils.h"
 #include "FiringRange.h"
 #include "Player/FRCharacter.h"
@@ -44,6 +45,11 @@ void AFRAmmoPickup::BeginPlay()
 	Super::BeginPlay();
 
 	BuildPickupMesh();
+
+	if (!CollectSound)
+	{
+		CollectSound = FRSound::Get(EFRSoundKind::AmmoPickup);
+	}
 
 	CollectionSphere->SetSphereRadius(CollectionRadius);
 	BaseHeight = CrateMesh->GetRelativeLocation().Z;

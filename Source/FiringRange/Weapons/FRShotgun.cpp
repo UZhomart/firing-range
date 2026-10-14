@@ -2,6 +2,8 @@
 
 #include "Weapons/FRShotgun.h"
 
+#include "Core/FRProceduralSound.h"
+
 #include "Components/StaticMeshComponent.h"
 
 #include "Core/FRVisualUtils.h"
@@ -87,4 +89,9 @@ void AFRShotgun::HandleFireDenied()
 	}
 
 	Super::HandleFireDenied();
+}
+
+EFRSoundKind AFRShotgun::GetFireSoundKind() const
+{
+	return EFRSoundKind::ShotgunShot;
 }
