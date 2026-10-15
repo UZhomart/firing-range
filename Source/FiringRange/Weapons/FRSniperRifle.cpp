@@ -97,6 +97,12 @@ void AFRSniperRifle::BuildWeaponMesh()
 	ScopeMesh->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
 	ScopeMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(4.2f, 4.2f, 22.0f)));
 
+	// Box magazine ahead of the trigger guard, as on a bolt action rifle.
+	FRVisual::BuildMesh(MagazineMesh, EFRBasicShape::Cube, Steel, false);
+	MagazineRestLocation = FVector(13.0f, 0.0f, -5.0f);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation);
+	MagazineMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(7.0f, 3.0f, 6.0f)));
+
 	MuzzlePoint->SetRelativeLocation(FVector(72.0f, 0.0f, 0.8f));
 }
 

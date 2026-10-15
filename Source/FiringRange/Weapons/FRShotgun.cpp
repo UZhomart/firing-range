@@ -55,6 +55,7 @@ void AFRShotgun::BuildWeaponMesh()
 {
 	const FLinearColor Steel(0.15f, 0.15f, 0.17f);
 	const FLinearColor Wood(0.22f, 0.13f, 0.07f);
+	const FLinearColor Brass(0.45f, 0.32f, 0.10f);
 
 	// Receiver and stock in one long block, the silhouette of a long gun.
 	FRVisual::BuildMesh(BodyMesh, EFRBasicShape::Cube, Wood, false);
@@ -71,6 +72,15 @@ void AFRShotgun::BuildWeaponMesh()
 	FRVisual::BuildMesh(GripMesh, EFRBasicShape::Cube, Wood, false);
 	GripMesh->SetRelativeLocation(FVector(30.0f, 0.0f, -3.4f));
 	GripMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(13.0f, 4.4f, 4.2f)));
+
+	// There is no magazine to drop on a pump gun, so this is a single shell.
+	// It rides into the loading port one round at a time.
+	FRVisual::BuildMesh(MagazineMesh, EFRBasicShape::Cylinder, Brass, false);
+	MagazineRestLocation = FVector(18.0f, 0.0f, -4.2f);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation);
+	MagazineMesh->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
+	MagazineMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(2.0f, 2.0f, 6.0f)));
+	MagazineMesh->SetVisibility(false);
 
 	MuzzlePoint->SetRelativeLocation(FVector(59.0f, 0.0f, 1.0f));
 }
@@ -94,4 +104,25 @@ void AFRShotgun::HandleFireDenied()
 EFRSoundKind AFRShotgun::GetFireSoundKind() const
 {
 	return EFRSoundKind::ShotgunShot;
+}
+
+void AFRShotgun::AnimateMagazine(float Progress)
+{
+	if (!MagazineMesh)
+	{
+		return;
+	}
+
+	// One shell per cycle rather than a magazine change: it appears below the
+	// port, is pushed up and forward into the tube, and vanishes once seated.
+	const bool bVisible = Progress > 0.10f && Progress < 0.85f;
+	MagazineMesh->SetVisibility(bVisible);
+
+	if (!bVisible)
+	{
+		return;
+	}
+
+	const float Travel = FMath::Clamp((Progress - 0.10f) / 0.75f, 0.0f, 1.0f);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation + FVector(3.0f * Travel, 0.0f, 3.2f * Travel));
 }

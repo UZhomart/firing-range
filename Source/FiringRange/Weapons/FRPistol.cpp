@@ -68,5 +68,12 @@ void AFRPistol::BuildWeaponMesh()
 	GripMesh->SetRelativeRotation(FRotator(-15.0f, 0.0f, 0.0f));
 	GripMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(4.6f, 3.2f, 10.5f)));
 
+	// Magazine: hidden inside the grip, its floor plate just showing.
+	FRVisual::BuildMesh(MagazineMesh, EFRBasicShape::Cube, Frame, false);
+	MagazineRestLocation = FVector(5.0f, 0.0f, -6.5f);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation);
+	MagazineMesh->SetRelativeRotation(FRotator(-15.0f, 0.0f, 0.0f));
+	MagazineMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(3.2f, 2.4f, 8.5f)));
+
 	MuzzlePoint->SetRelativeLocation(FVector(22.0f, 0.0f, 0.4f));
 }

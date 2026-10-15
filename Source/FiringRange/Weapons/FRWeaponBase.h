@@ -121,6 +121,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Firing Range|Weapon")
 	TObjectPtr<UStaticMeshComponent> GripMesh;
 
+	/** Magazine, or the shell on the shotgun. It moves on its own while reloading. */
+	UPROPERTY(VisibleAnywhere, Category = "Firing Range|Weapon")
+	TObjectPtr<UStaticMeshComponent> MagazineMesh;
+
 	/** Point bullets are spawned from. */
 	UPROPERTY(VisibleAnywhere, Category = "Firing Range|Weapon")
 	TObjectPtr<USceneComponent> MuzzlePoint;
@@ -300,6 +304,25 @@ protected:
 
 	/** Fills the empty sound slots with generated waveforms. */
 	void AssignDefaultSounds();
+
+	/**
+	 * Moves the magazine for this point of the reload, 0 to 1.
+	 *
+	 * The base version is a magazine change: it drops out, disappears while the
+	 * hand is away, and climbs back in. The shotgun overrides it, because a
+	 * pump gun has no magazine to drop.
+	 */
+	virtual void AnimateMagazine(float Progress);
+
+	/** Puts the magazine back where it belongs once the reload is over. */
+	void ResetMagazine();
+
+	/** Where the magazine sits when nothing is happening. Set per weapon. */
+	FVector MagazineRestLocation = FVector(5.0f, 0.0f, -6.0f);
+
+	/** How far down the magazine travels on its way out, in centimetres. */
+	UPROPERTY(EditDefaultsOnly, Category = "Firing Range|View Model")
+	float MagazineDropDistance = 13.0f;
 
 	/** Which generated shot each weapon uses. Overridden per weapon. */
 	virtual EFRSoundKind GetFireSoundKind() const;
