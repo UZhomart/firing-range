@@ -49,6 +49,9 @@ void AFRPlayerController::BuildControllerInput()
 
 	ActionPause = NewObject<UInputAction>(this, TEXT("IA_Pause"));
 	ActionPause->ValueType = EInputActionValueType::Boolean;
+	// Without this the pause menu could be opened but not closed with Escape:
+	// Enhanced Input drops actions while the game is paused unless told not to.
+	ActionPause->bTriggerWhenPaused = true;
 
 	ControllerInputContext->MapKey(ActionPause, EKeys::Escape);
 	ControllerInputContext->MapKey(ActionPause, EKeys::Gamepad_Special_Right);
