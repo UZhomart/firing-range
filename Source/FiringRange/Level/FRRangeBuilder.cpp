@@ -397,7 +397,10 @@ void AFRRangeBuilder::BuildAmmoCrates()
 
 	for (const FCrateLayout& Layout : Crates)
 	{
-		const FVector Location = GetActorLocation() + FVector(-PlayerSetback + 120.0f, Layout.OffsetY, 0.0f);
+		// 260 rather than 120: at 120 the crate was 120 cm from the spawn point,
+		// inside the 95 cm pickup radius plus the 38 cm capsule, so the player
+		// collected it on spawn and after every restart.
+		const FVector Location = GetActorLocation() + FVector(-PlayerSetback + 260.0f, Layout.OffsetY, 0.0f);
 
 		AFRAmmoPickup* Pickup = World->SpawnActor<AFRAmmoPickup>(
 			AFRAmmoPickup::StaticClass(), Location, FRotator::ZeroRotator, SpawnParams);
