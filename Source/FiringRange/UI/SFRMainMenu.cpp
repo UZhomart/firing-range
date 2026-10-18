@@ -122,7 +122,7 @@ TSharedRef<SWidget> SFRMainMenu::BuildEntryPage()
 			.HAlign(HAlign_Center)
 			[
 				FRUI::MakeMenuButton(
-					LOCTEXT("Quit", "QUIT"),
+					LOCTEXT("Quit", "EXIT GAME"),
 					FOnClicked::CreateSP(this, &SFRMainMenu::HandleQuitClicked),
 					FRUI::DangerColor)
 			]
