@@ -3,10 +3,10 @@
 # Creates the two maps the project needs, points each at its game mode, and
 # opens the main menu when it is done.
 #
-# A .umap is a binary asset and this repository holds source only, so the maps
-# are not committed. They are also the only two files the project cannot express
-# in code - everything inside them is built at runtime by AFRRangeBuilder, so
-# both maps stay completely empty.
+# Both maps are committed: they weigh 9 KB each and save the reviewer a manual
+# step. They are also the only two files the project cannot express in code -
+# everything inside them is built at runtime by AFRRangeBuilder, so both maps
+# stay completely empty. Run this script only to recreate them if they are lost.
 #
 # The script is safe to run more than once: maps that already exist are left
 # untouched, and only their game mode override is refreshed.
