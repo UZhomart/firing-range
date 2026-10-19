@@ -28,4 +28,10 @@ protected:
 
 	/** Firing during a shell by shell reload aborts it and shoots what is loaded. */
 	virtual void HandleFireDenied() override;
+
+	/** Deeper and longer than the pistol: more powder, bigger bore. */
+	virtual EFRSoundKind GetFireSoundKind() const override;
+
+	/** A pump gun loads one shell at a time, so no magazine drops out. */
+	virtual void AnimateMagazine(float Progress) override;
 };

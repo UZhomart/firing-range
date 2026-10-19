@@ -608,6 +608,7 @@ materials, sounds, animations, UMG widgets, input assets, or level geometry.
 | UMG menus | Slate widgets written in C++ |
 | HUD widgets | Canvas drawing in `AHUD::DrawHUD` |
 | Reload and recoil animations | Procedural transform animation of the weapon |
+| Shot, impact and reload sounds | A waveform computed on first use: `Core/FRProceduralSound` |
 | Level geometry, lighting, player start | `AFRRangeBuilder`, which builds everything when the session starts |
 
 The reason is practical rather than stylistic: a repository of plain text can be

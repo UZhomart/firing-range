@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
+#include "Core/FRProceduralSound.h"
 #include "Core/FRVisualUtils.h"
 #include "FiringRange.h"
 #include "Player/FRCharacter.h"
@@ -32,12 +33,15 @@ AFRWeaponBase::AFRWeaponBase()
 	GripMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GripMesh"));
 	GripMesh->SetupAttachment(WeaponRoot);
 
+	MagazineMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MagazineMesh"));
+	MagazineMesh->SetupAttachment(WeaponRoot);
+
 	MuzzlePoint = CreateDefaultSubobject<USceneComponent>(TEXT("MuzzlePoint"));
 	MuzzlePoint->SetupAttachment(WeaponRoot);
 
 	// The view model is cosmetic. It must never block a trace, take part in
 	// physics, or cast a shadow across the player's own view.
-	for (UStaticMeshComponent* Mesh : { BodyMesh.Get(), BarrelMesh.Get(), GripMesh.Get() })
+	for (UStaticMeshComponent* Mesh : { BodyMesh.Get(), BarrelMesh.Get(), GripMesh.Get(), MagazineMesh.Get() })
 	{
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mesh->SetCastShadow(false);
@@ -51,9 +55,37 @@ void AFRWeaponBase::BeginPlay()
 	Super::BeginPlay();
 
 	BuildWeaponMesh();
+	AssignDefaultSounds();
 
 	AmmoInMagazine = MagazineSize;
 	OnWeaponStateChanged.Broadcast();
+}
+
+void AFRWeaponBase::AssignDefaultSounds()
+{
+	// Only fill what nobody filled before. A Blueprint child or a designer with
+	// real audio files should always win over the generated waveforms.
+	if (!FireSound)
+	{
+		FireSound = FRSound::Get(GetFireSoundKind());
+	}
+	if (!ReloadSound)
+	{
+		ReloadSound = FRSound::Get(EFRSoundKind::Reload);
+	}
+	if (!EmptySound)
+	{
+		EmptySound = FRSound::Get(EFRSoundKind::EmptyClick);
+	}
+	if (!ImpactSound)
+	{
+		ImpactSound = FRSound::Get(EFRSoundKind::SurfaceImpact);
+	}
+}
+
+EFRSoundKind AFRWeaponBase::GetFireSoundKind() const
+{
+	return EFRSoundKind::PistolShot;
 }
 
 void AFRWeaponBase::Tick(float DeltaSeconds)
@@ -157,6 +189,14 @@ void AFRWeaponBase::UpdateViewModel(float DeltaSeconds)
 		Location.X -= ReloadDipDistance * 0.35f * Arch;
 		Rotation.Roll += ReloadRollAngle * Arch;
 		Rotation.Pitch -= 8.0f * Arch;
+
+		AnimateMagazine(Progress);
+	}
+	else if (MagazineMesh && !MagazineMesh->IsVisible())
+	{
+		// The reload was interrupted, by a weapon swap or by the shotgun being
+		// fired mid top-up. Put the magazine back rather than leave a hole.
+		ResetMagazine();
 	}
 
 	// Walking bob. The phase advances with distance travelled instead of with
@@ -196,7 +236,56 @@ void AFRWeaponBase::BuildWeaponMesh()
 	GripMesh->SetRelativeRotation(FRotator(-12.0f, 0.0f, 0.0f));
 	GripMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(5.0f, 3.6f, 11.0f)));
 
+	// Magazine: a slab inside the grip, visible below it. Something has to move
+	// during a reload, otherwise the animation is only the weapon dipping.
+	FRVisual::BuildMesh(MagazineMesh, EFRBasicShape::Cube, Polymer, false);
+	MagazineRestLocation = FVector(6.0f, 0.0f, -7.5f);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation);
+	MagazineMesh->SetRelativeRotation(FRotator(-12.0f, 0.0f, 0.0f));
+	MagazineMesh->SetRelativeScale3D(FRVisual::SizeToScale(FVector(3.4f, 2.6f, 9.0f)));
+
 	MuzzlePoint->SetRelativeLocation(FVector(32.0f, 0.0f, 1.2f));
+}
+
+void AFRWeaponBase::AnimateMagazine(float Progress)
+{
+	if (!MagazineMesh)
+	{
+		return;
+	}
+
+	// Three phases, the way a magazine change actually goes:
+	//   0.00 - 0.35  the old magazine drops clear of the well
+	//   0.35 - 0.60  nothing in the gun, the hand is fetching the new one
+	//   0.60 - 1.00  the new magazine rises and seats
+	float Drop;
+	bool bVisible = true;
+
+	if (Progress < 0.35f)
+	{
+		Drop = Progress / 0.35f;
+	}
+	else if (Progress < 0.60f)
+	{
+		Drop = 1.0f;
+		bVisible = false;
+	}
+	else
+	{
+		Drop = 1.0f - (Progress - 0.60f) / 0.40f;
+	}
+
+	MagazineMesh->SetVisibility(bVisible);
+	MagazineMesh->SetRelativeLocation(MagazineRestLocation - FVector(0.0f, 0.0f, MagazineDropDistance * Drop));
+}
+
+void AFRWeaponBase::ResetMagazine()
+{
+	if (MagazineMesh)
+	{
+		MagazineMesh->SetVisibility(true);
+		MagazineMesh->SetRelativeLocation(MagazineRestLocation);
+	}
 }
 
 void AFRWeaponBase::OnEquipped(AFRCharacter* NewOwner)

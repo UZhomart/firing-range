@@ -9,6 +9,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "TimerManager.h"
 
+#include "Core/FRProceduralSound.h"
 #include "Core/FRVisualUtils.h"
 #include "FiringRange.h"
 #include "Weapons/FRImpactEffect.h"
@@ -52,6 +53,12 @@ void AFRTargetBase::BeginPlay()
 	Super::BeginPlay();
 
 	BuildTargetMesh();
+
+	// A target with no sound assigned rings like steel, generated in code.
+	if (!HitSound)
+	{
+		HitSound = FRSound::Get(EFRSoundKind::TargetHit);
+	}
 
 	State = EFRTargetState::Standing;
 	TipAlpha = 0.0f;
