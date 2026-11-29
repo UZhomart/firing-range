@@ -12,6 +12,7 @@
 #   run [args]        start the game without the editor
 #   editor            open the project in Unreal Editor
 #   package [linux]   build a standalone Shipping game and zip it
+#   installer         wrap the Windows build into a single Setup.exe
 #   clean [all]       delete build output
 #   deploy [folder]   copy this project to this computer and set it up there
 #   push              authors only: send main to Gitea and sync the GitHub mirror
@@ -832,6 +833,62 @@ function Invoke-Push {
 }
 
 # ---------------------------------------------------------------------------
+# installer
+# ---------------------------------------------------------------------------
+
+# Inno Setup turns the staged build into one Setup.exe. winget puts it in the
+# user profile and the hand installer in Program Files, so look in both, and
+# let ISCC point at any other copy.
+function Get-InnoCompiler {
+    if ($env:ISCC -and (Test-Path $env:ISCC)) { return $env:ISCC }
+
+    $places = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe'),
+        'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+        'C:\Program Files (x86)\Inno Setup 7\ISCC.exe',
+        'C:\Program Files\Inno Setup 6\ISCC.exe',
+        'C:\Program Files\Inno Setup 7\ISCC.exe'
+    )
+    foreach ($place in $places) { if (Test-Path $place) { return $place } }
+
+    $found = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
+    if ($found) { return $found.Source }
+    return $null
+}
+
+function New-Installer {
+    $stage = Join-Path $ProjectRoot 'Packaged\Windows'
+    if (-not (Test-Path (Join-Path $stage 'FiringRange.exe'))) {
+        Write-Status fail "there is no Windows build in $stage."
+        Write-Hint 'Run "fr package" first. The installer only wraps what it leaves behind.'
+        exit 1
+    }
+
+    $iscc = Get-InnoCompiler
+    if (-not $iscc) {
+        Write-Status fail 'Inno Setup is not installed. It is what builds the Setup.exe.'
+        Write-Hint 'Install it:  winget install --id JRSoftware.InnoSetup -e'
+        Write-Hint 'Or download: https://jrsoftware.org/isdl.php'
+        Write-Hint 'Set ISCC to the full path of ISCC.exe to use another copy.'
+        exit 1
+    }
+
+    $issFile = Join-Path $ProjectRoot 'Installer\FiringRange.iss'
+    $outDir  = Join-Path $ProjectRoot 'Packaged'
+
+    Write-Title 'Building the installer'
+    Write-Status info "Inno Setup: $iscc"
+    & $iscc "/DStageDir=$stage" "/DOutDir=$outDir" $issFile
+    if ($LASTEXITCODE -ne 0) { Stop-WithError "the installer failed (exit code $LASTEXITCODE)." }
+
+    $setup = Join-Path $outDir 'FiringRange-Setup.exe'
+    if (-not (Test-Path $setup)) { Stop-WithError 'the installer did not appear in Packaged.' }
+    Write-Status ok ('{0} ({1:N0} MB)' -f $setup, ((Get-Item $setup).Length / 1MB))
+    Write-Hint 'Hand that one file to a player: it installs the game and makes the shortcuts.'
+}
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -847,6 +904,7 @@ Firing Range helper (Windows)
                       options replace the window settings, e.g. fr run -fullscreen
   fr editor           open the project in Unreal Editor
   fr package [linux]  build a Shipping game into Packaged\ and zip it
+  fr installer        wrap the Windows build into one Setup.exe for players
   fr clean [all]      delete Binaries and Intermediate (all: also DerivedDataCache, Packaged)
   fr deploy [folder]  copy this project from a USB drive onto this computer and set it up
                       default folder: the desktop; double-click deploy.cmd does the same
@@ -873,6 +931,7 @@ switch ($Command) {
     'run'           { Start-Game (Get-EngineOrStop) $Rest }
     'editor'        { Start-Editor (Get-EngineOrStop) }
     'package'       { New-Package (Get-EngineOrStop) $Option }
+    'installer'     { New-Installer }
     'clean'         { Invoke-Clean $Option }
     'deploy'        { Invoke-Deploy ($Rest -join ' ') }
     'push'          { Invoke-Push }

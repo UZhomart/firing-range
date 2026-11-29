@@ -17,7 +17,7 @@
 # Windows has no make out of the box. Use fr.cmd there, or install make with
 # "winget install ezwinports.make".
 
-COMMANDS := help check setup build maps run editor package clean push
+COMMANDS := help check setup build maps run editor package installer clean push
 
 ifeq ($(OS),Windows_NT)
 FR := powershell -NoProfile -ExecutionPolicy Bypass -File Scripts/fr.ps1
