@@ -50,8 +50,8 @@ Packaged/
 *.rar
 *.7z
 !resources/*.zip
-# The packaged game archive is the one zip that belongs in the repository.
-!Release/*.zip
+# Packaged builds never enter the repository: they are attached to the
+# GitHub release instead.
 
 # ---------------------------------------------------------------
 # OS noise

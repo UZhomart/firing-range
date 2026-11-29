@@ -43,40 +43,76 @@ main menu on its own map, a pause menu and a timed challenge mode.
 
 ## Ready-made build
 
-The packaged Windows game lives in the repository on **GitHub**. It is there
-rather than on the school Gitea because the archive weighs about 260 MB, and Git LFS,
-which files of that size need, is disabled on Gitea.
+The packaged game is attached to the [GitHub release](https://github.com/UZhomart/firing-range/releases).
+It needs no Unreal Engine, no Visual Studio and no launcher of any kind —
+everything the game requires is inside the package.
+
+| Your system | What to download | What to do |
+|---|---|---|
+| **Windows 10 / 11**, 64-bit | [FiringRange-Setup.exe](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Setup.exe) — 231 MB | Run it and keep pressing Next. The game appears in the Start menu and on the desktop |
+| **Linux**, 64-bit | [FiringRange-Linux.tar.gz](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Linux.tar.gz) — 250 MB | Extract it and run `FiringRange-Linux/FiringRange.sh` |
+| **macOS** | no ready-made build | Build it on the Mac itself — see [macOS](#macos) |
+
+### Windows — installing
+
+1. Download **FiringRange-Setup.exe** from the link in the table.
+2. Run it. If Windows shows *"Windows protected your PC"*, press **More info** →
+   **Run anyway**. The installer is not code signed, so SmartScreen does not
+   recognise it.
+3. Walk through the wizard: language, folder, **Install**. The default location
+   is `C:\Program Files\FiringRange`; without administrator rights the
+   installer offers to install for the current user only.
+4. Start **Firing Range** from the Start menu or the desktop.
+
+The Microsoft Visual C++ libraries the game cannot start without are installed
+by the installer itself, and only when the computer does not have them already.
+Removing the game is ordinary: Settings, Apps, **Firing Range**, Uninstall.
 
 | | |
 |---|---|
-| **File page** | https://github.com/UZhomart/firing-range/blob/main/Release/FiringRange-Win64.zip |
-| **Direct link** | https://github.com/UZhomart/firing-range/raw/main/Release/FiringRange-Win64.zip |
-| **Size** | 260 MB zipped, 380 MB extracted |
+| **Size** | 231 MB installer, about 380 MB once installed |
 | **Configuration** | Shipping, Windows 64-bit |
 
-> The build is Windows only. For macOS and Linux, see
-> [Other platforms](#other-platforms).
+### Linux — running
 
-### How to run it
+```bash
+tar xzf FiringRange-Linux.tar.gz
+./FiringRange-Linux/FiringRange.sh
+```
 
-1. Download the archive from the direct link, or open the file page and press
-   the download icon on the right (**Download raw file**).
-2. Extract it: right click the archive → **Extract All…** → **Extract**.
-3. Open the `FiringRange-Win64` folder that appears and run **`FiringRange.exe`**.
-4. If Windows shows *"Windows protected your PC"*, press **More info** →
-   **Run anyway**. The build is not code signed, so SmartScreen does not
-   recognise it.
-5. If an error mentions `MSVCP140.dll` or `VCRUNTIME140.dll`, run
-   `Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe` from the same folder. It
-   installs the missing Microsoft libraries. Then run `FiringRange.exe` again.
+| | |
+|---|---|
+| **Size** | 250 MB archived, about 410 MB extracted |
+| **Configuration** | Shipping, Linux 64-bit |
+| **System requirement** | a driver with Vulkan support |
+
+If the game closes without a word, the reason is almost always Vulkan.
+`vulkaninfo --summary` from the `vulkan-tools` package will say.
 
 ### What the computer needs
 
-- Windows 10 or 11, 64-bit
-- A graphics card with DirectX 11 or 12 support and an up to date driver
+- **Windows:** Windows 10 or 11, 64-bit; a graphics card with DirectX 11 or 12
+  support and an up to date driver
+- **Linux:** 64-bit; a driver with Vulkan support
+- 8 GB of RAM and about 400 MB of free disk space
 
 Unreal Engine and Visual Studio are **not** needed to run the build. They are
 only needed to work with the source code, which the sections below cover.
+
+### How these builds were made
+
+| Build | Built on | With |
+|---|---|---|
+| Windows | Windows 10, Unreal Engine 5.5.4, Visual Studio 2022 | `fr package`, then `fr installer` (Inno Setup 6) |
+| Linux | Ubuntu 24.04 LTS, Unreal Engine 5.5.4 | `RunUAT.sh BuildCookRun -platform=Linux -clientconfig=Shipping` |
+
+Both are Shipping builds of the same commit. The debug symbols (`.pdb`,
+`.debug`, `.sym`) are stripped from the packages: they weighed more than the
+game itself and change nothing about it.
+
+The builds are not kept inside the repository but attached to the release. That
+keeps a clone small: the free GitHub account's Git LFS quota is only 1 GB, which
+two builds would not fit into.
 
 ---
 
@@ -87,7 +123,6 @@ only needed to work with the source code, which the sections below cover.
 | **Visual Studio 2022 Community** | https://visualstudio.microsoft.com/vs/community/ | ~10–12 GB | The C++ compiler. Install it **first** |
 | **Epic Games account** | https://www.epicgames.com/id/register | — | Needed to download the engine, free |
 | **Unreal Engine 5.5** | https://www.unrealengine.com/en-US/download | ~35–40 GB | The engine itself |
-| Git LFS *(optional)* | https://git-lfs.com | ~10 MB | So that cloning the GitHub repository also downloads the build archive |
 
 **Disk space:** about 65 GB free: the engine takes about 40 GB, Visual Studio
 with the Windows SDK about 15 GB, the project build and a packaged game about
@@ -348,8 +383,8 @@ the **⚙ Settings** button in the top right → **Engine Scalability Settings**
 
 ## Other platforms
 
-The ready-made build above is **Windows only**. It will not run on macOS or
-Linux.
+The ready-made builds above cover Windows and Linux. There is no ready-made
+macOS build: one can only be made on a Mac, which the section below explains.
 
 ### macOS
 
@@ -409,6 +444,10 @@ xattr -cr Packaged/Mac/*.app
 
 ### Linux
 
+A ready-made Linux build already exists — see
+[Ready-made build](#ready-made-build). This section is about making one
+yourself.
+
 **Building on Windows.** It needs Epic's cross-compile toolchain — clang for
 Linux. For UE 5.5 that is version `v23_clang-18.1.0-rockylinux8`:
 
@@ -420,7 +459,7 @@ Linux. For UE 5.5 that is version `v23_clang-18.1.0-rockylinux8`:
 The installer sets the `LINUX_MULTIARCH_ROOT` variable by itself. After
 installing, open a new terminal window and run `fr package linux` — or replace
 `-platform=Win64` with `-platform=Linux` in the packaging command. The result
-is `Packaged/FiringRange-Linux.zip`.
+lands in the `Packaged/Linux/` folder.
 
 **Building on Linux itself.** There is no launcher for Linux: the engine comes
 as an archive from https://www.unrealengine.com/linux (an Epic sign-in is
@@ -471,7 +510,6 @@ firing-range/
 ├── Config/                       engine configuration
 ├── Content/Maps/                 two empty maps
 ├── Installer/                    Windows installer script
-├── Release/                      packaged build archive (GitHub only)
 ├── Scripts/                      helper scripts
 ├── resources/                    images from the brief
 └── Source/                       source code
@@ -487,7 +525,7 @@ firing-range/
 | `README.md` / `README.en.md` | Documentation in Russian and English |
 | `firing-range__ts.md` | The original brief, kept so the result can be checked against it |
 | `.gitignore` | Excludes the folders Unreal generates (`Binaries`, `Intermediate`, `Saved`, `DerivedDataCache`) and the personal study notes in `learn/` |
-| `.gitattributes` | Line endings are always LF — otherwise the project builds on Windows and fails on Linux. The build archive is stored with Git LFS |
+| `.gitattributes` | Line endings are always LF — otherwise the project builds on Windows and fails on Linux. Binary files are marked binary so that git does not mangle them |
 
 ### `Config/`
 
@@ -518,12 +556,6 @@ firing-range/
 | File | What it is |
 |---|---|
 | `FiringRange.iss` | Inno Setup script. Turns the build in `Packaged/Windows` into a single `FiringRange-Setup.exe`: a wizard, a Start menu and desktop shortcut, and an entry in Apps & features. Built by `fr installer` |
-
-### `Release/`
-
-| File | Description |
-|---|---|
-| `FiringRange-Win64.zip` | The packaged Windows game, stored with Git LFS. It only exists in the GitHub repository — LFS is disabled on Gitea |
 
 ### `Source/` — build configuration
 
@@ -586,7 +618,7 @@ firing-range/
 
 | File | Description |
 |---|---|
-| `FRRangeBuilder` | Builds the range: ground, berms, canopy, dividers, targets, crates, lighting, player start |
+| `FRRangeBuilder` | Builds the level: ground, perimeter walls with razor wire, cell block, watchtowers, firing line, lane dividers, targets, crates, lighting, player start |
 
 ### `Source/FiringRange/UI/`
 
