@@ -156,6 +156,7 @@ the same.
 | `fr maps` | `make maps` | Creates the maps if they are missing |
 | `fr package` | `make package` | Builds a Shipping game into `Packaged/` and zips it |
 | `fr package linux` | — | Builds the Linux version right on Windows (see [Linux](#linux)) |
+| `fr installer` | — | Turns the built game into a single `FiringRange-Setup.exe` for players |
 | `fr clean` | `make clean` | Deletes `Binaries/` and `Intermediate/` |
 | `fr clean all` | `make clean ARGS=all` | Also deletes `DerivedDataCache/` and `Packaged/` |
 | `fr deploy [folder]` | — | Brings the project from a USB drive onto this computer: copies it, installs what is missing, builds and runs |
@@ -469,6 +470,7 @@ firing-range/
 ├── .gitignore  .gitattributes    git rules
 ├── Config/                       engine configuration
 ├── Content/Maps/                 two empty maps
+├── Installer/                    Windows installer script
 ├── Release/                      packaged build archive (GitHub only)
 ├── Scripts/                      helper scripts
 ├── resources/                    images from the brief
@@ -510,6 +512,12 @@ firing-range/
 |---|---|
 | `MainMenu.umap` | Empty main menu map, game mode `FRMenuGameMode` |
 | `FiringRange.umap` | Empty range map, game mode `FRRangeGameMode`. Everything in it is built by `FRRangeBuilder` |
+
+### `Installer/`
+
+| File | What it is |
+|---|---|
+| `FiringRange.iss` | Inno Setup script. Turns the build in `Packaged/Windows` into a single `FiringRange-Setup.exe`: a wizard, a Start menu and desktop shortcut, and an entry in Apps & features. Built by `fr installer` |
 
 ### `Release/`
 

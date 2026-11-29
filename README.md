@@ -155,6 +155,7 @@ make setup
 | `fr maps` | `make maps` | Создаёт карты, если их нет |
 | `fr package` | `make package` | Собирает Shipping-версию в `Packaged/` и упаковывает её в zip |
 | `fr package linux` | — | Собирает Linux-версию прямо на Windows (см. [Linux](#linux)) |
+| `fr installer` | — | Делает из собранной игры один `FiringRange-Setup.exe`: мастер установки для игрока |
 | `fr clean` | `make clean` | Удаляет `Binaries/` и `Intermediate/` |
 | `fr clean all` | `make clean ARGS=all` | Удаляет ещё и `DerivedDataCache/` и `Packaged/` |
 | `fr deploy [папка]` | — | Переносит проект с внешнего диска на этот компьютер: копирует, ставит недостающее, собирает и запускает |
@@ -469,6 +470,7 @@ firing-range/
 ├── .gitignore  .gitattributes    правила git
 ├── Config/                       конфигурация движка
 ├── Content/Maps/                 две пустые карты
+├── Installer/                    сценарий установщика для Windows
 ├── Release/                      архив готовой сборки (только на GitHub)
 ├── Scripts/                      вспомогательные скрипты
 ├── resources/                    картинки из задания
@@ -510,6 +512,12 @@ firing-range/
 |---|---|
 | `MainMenu.umap` | Пустая карта главного меню, режим игры `FRMenuGameMode` |
 | `FiringRange.umap` | Пустая карта тира, режим игры `FRRangeGameMode`. Всё содержимое строит `FRRangeBuilder` |
+
+### `Installer/`
+
+| Файл | Описание |
+|---|---|
+| `FiringRange.iss` | Сценарий Inno Setup. Превращает собранную игру из `Packaged/Windows` в один `FiringRange-Setup.exe`: мастер установки, ярлык в меню «Пуск» и на рабочем столе, удаление через «Программы и компоненты». Собирается командой `fr installer` |
 
 ### `Release/`
 
