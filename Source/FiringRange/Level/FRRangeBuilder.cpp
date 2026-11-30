@@ -12,6 +12,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PointLight.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/SpotLight.h"
 #include "Engine/World.h"
@@ -876,11 +877,16 @@ void AFRRangeBuilder::BuildLighting()
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// Overcast afternoon. The sun is high and weak on purpose: the walls would
-	// throw half the yard into deep shadow under a low one, and the boards down
-	// range have to stay readable at every distance.
+	// Afternoon sun, low enough to model the yard.
+	//
+	// An earlier version kept this light weak and nearly overhead so the walls
+	// would not throw half the range into shadow. The cost was the whole
+	// picture: with the sky light doing all the work and sky light casting no
+	// shadows, every surface was lit identically and the yard read as a flat
+	// grey cut-out. A real sun with real shadows is what gives it depth, and
+	// 48 degrees still leaves the boards down range readable.
 	if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(
-		ADirectionalLight::StaticClass(), FVector(0.0f, 0.0f, 1200.0f), FRotator(-62.0f, 135.0f, 0.0f), SpawnParams))
+		ADirectionalLight::StaticClass(), FVector(0.0f, 0.0f, 1200.0f), FRotator(-48.0f, 135.0f, 0.0f), SpawnParams))
 	{
 		// ALight exposes mobility directly. It has to be movable because the actor
 		// is created after the level has already been loaded.
@@ -888,8 +894,17 @@ void AFRRangeBuilder::BuildLighting()
 
 		if (UDirectionalLightComponent* SunComponent = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
 		{
-			SunComponent->SetIntensity(3.4f);
-			SunComponent->SetLightColor(FLinearColor(0.88f, 0.91f, 0.98f));
+			SunComponent->SetIntensity(6.5f);
+			SunComponent->SetLightColor(FLinearColor(0.99f, 0.96f, 0.89f));
+
+			// Shadows are the point of this light. Four cascades spread over the
+			// length of the range keep them sharp at the firing line and still
+			// present against the far wall, where one cascade would have smeared
+			// them into nothing.
+			SunComponent->SetCastShadows(true);
+			SunComponent->DynamicShadowDistanceMovableLight = 22000.0f;
+			SunComponent->DynamicShadowCascades = 4;
+			SunComponent->CascadeDistributionExponent = 2.4f;
 
 			// Marks this light as the one the atmosphere scatters, which is what
 			// produces the sky colour and the horizon.
@@ -903,8 +918,9 @@ void AFRRangeBuilder::BuildLighting()
 	World->SpawnActor<ASkyAtmosphere>(ASkyAtmosphere::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
 
 	// Sky light in real time capture mode: it samples the atmosphere every frame
-	// and turns it into ambient light. With a weak sun it is doing most of the
-	// work here, which is exactly how an overcast day behaves.
+	// and turns it into ambient light. It fills the shadows the sun leaves so
+	// they read as shade rather than as holes, and nothing more than that: turn
+	// it up and it flattens everything the sun just modelled.
 	if (ASkyLight* SkyLight = World->SpawnActor<ASkyLight>(
 		ASkyLight::StaticClass(), FVector(0.0f, 0.0f, 900.0f), FRotator::ZeroRotator, SpawnParams))
 	{
@@ -915,24 +931,61 @@ void AFRRangeBuilder::BuildLighting()
 			SkyComponent->SetMobility(EComponentMobility::Movable);
 			SkyComponent->bRealTimeCapture = true;
 			SkyComponent->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-			SkyComponent->SetIntensity(1.45f);
+			SkyComponent->SetIntensity(0.95f);
 			SkyComponent->MarkRenderStateDirty();
 		}
 	}
 
-	// Fog, thicker than an open range would want. It gives the long lanes depth
-	// and it is what makes the far wall sit behind the targets rather than on
-	// top of them.
+	// Fog, thin. It is here to push the far wall behind the targets rather than
+	// on top of them, and for nothing else: at the density this started with it
+	// drained the colour out of everything past the firing line.
 	if (AExponentialHeightFog* Fog = World->SpawnActor<AExponentialHeightFog>(
 		AExponentialHeightFog::StaticClass(), FVector(0.0f, 0.0f, -200.0f), FRotator::ZeroRotator, SpawnParams))
 	{
 		if (UExponentialHeightFogComponent* FogComponent = Fog->GetComponent())
 		{
 			FogComponent->SetMobility(EComponentMobility::Movable);
-			FogComponent->SetFogDensity(0.020f);
+			FogComponent->SetFogDensity(0.007f);
 			FogComponent->SetFogHeightFalloff(0.22f);
-			FogComponent->SetFogInscatteringColor(FLinearColor(0.34f, 0.36f, 0.40f));
+			FogComponent->SetFogInscatteringColor(FLinearColor(0.42f, 0.47f, 0.56f));
 			FogComponent->MarkRenderStateDirty();
 		}
+	}
+
+	// Post processing.
+	//
+	// Without a volume the scene renders with the engine defaults, which are
+	// neutral by design. Neutral is the wrong choice here: there is not one
+	// texture in this project, so contact shadows and contrast are the only
+	// cues left that tell a crate from the ground it stands on.
+	if (APostProcessVolume* PostProcess = World->SpawnActor<APostProcessVolume>(
+		APostProcessVolume::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams))
+	{
+		// Unbound: the volume has no brush of its own, so it applies to the
+		// whole level instead of to a shape the player can walk out of.
+		PostProcess->bUnbound = true;
+		PostProcess->BlendWeight = 1.0f;
+
+		FPostProcessSettings& Settings = PostProcess->Settings;
+
+		// Ambient occlusion does the job textures would otherwise do: it darkens
+		// the crease where two surfaces meet, which is what makes a crate sit on
+		// the ground rather than float above it.
+		Settings.bOverride_AmbientOcclusionIntensity = true;
+		Settings.AmbientOcclusionIntensity = 0.75f;
+		Settings.bOverride_AmbientOcclusionRadius = true;
+		Settings.AmbientOcclusionRadius = 130.0f;
+		Settings.bOverride_AmbientOcclusionPower = true;
+		Settings.AmbientOcclusionPower = 2.2f;
+
+		// A little more contrast and colour than neutral, so that the grey of
+		// the walls separates from the grey of the yard.
+		Settings.bOverride_ColorContrast = true;
+		Settings.ColorContrast = FVector4(1.10f, 1.10f, 1.12f, 1.0f);
+		Settings.bOverride_ColorSaturation = true;
+		Settings.ColorSaturation = FVector4(1.12f, 1.12f, 1.12f, 1.0f);
+
+		Settings.bOverride_BloomIntensity = true;
+		Settings.BloomIntensity = 0.45f;
 	}
 }

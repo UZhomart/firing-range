@@ -2,8 +2,7 @@
 
 #include "Core/FRProceduralSound.h"
 
-#include "Sound/SoundWave.h"
-#include "UObject/StrongObjectPtr.h"
+#include "Core/FRSoundWave.h"
 
 #include "FiringRange.h"
 
@@ -264,13 +263,13 @@ namespace
 	}
 
 	/**
-	 * Float waveform to a playable asset.
+	 * Raw waveform to the block of samples the mixer will read.
 	 *
 	 * The tail is faded and the whole thing is normalised: synthesised layers
 	 * add up to more than 1.0 easily, and a sample that clips sounds like a
 	 * broken speaker rather than a gun.
 	 */
-	USoundWave* MakeWave(EFRSoundKind Kind)
+	FFRPcmBuffer MakePcm(EFRSoundKind Kind)
 	{
 		TArray<float> Samples;
 		BuildWaveform(Kind, Samples);
@@ -292,8 +291,10 @@ namespace
 		// would be heard as a click of its own.
 		const int32 FadeCount = FMath::Min(Samples.Num(), FMath::RoundToInt(Frames(0.005f)));
 
-		TArray<int16> Pcm;
-		Pcm.SetNumUninitialized(Samples.Num());
+		FFRPcmBuffer Buffer = MakeShared<TArray<float>, ESPMode::ThreadSafe>();
+		Buffer->SetNumUninitialized(Samples.Num());
+
+		float* const Pcm = Buffer->GetData();
 
 		for (int32 Index = 0; Index < Samples.Num(); ++Index)
 		{
@@ -305,62 +306,57 @@ namespace
 				Value *= FromEnd / static_cast<float>(FadeCount);
 			}
 
-			Pcm[Index] = static_cast<int16>(FMath::Clamp(Value, -1.0f, 1.0f) * 32767.0f);
+			Pcm[Index] = FMath::Clamp(Value, -1.0f, 1.0f);
 		}
 
-		USoundWave* Wave = NewObject<USoundWave>();
-		if (!Wave)
-		{
-			return nullptr;
-		}
-
-		const int32 ByteCount = Pcm.Num() * sizeof(int16);
-
-		Wave->SetSampleRate(SampleRate);
-		Wave->NumChannels = 1;
-		Wave->Duration = Pcm.Num() / static_cast<float>(SampleRate);
-		Wave->TotalSamples = Pcm.Num();
-		Wave->SoundGroup = SOUNDGROUP_Effects;
-		Wave->bLooping = false;
-
-		// The engine owns this block from here on and frees it with the asset.
-		Wave->RawPCMDataSize = ByteCount;
-		Wave->RawPCMData = static_cast<uint8*>(FMemory::Malloc(ByteCount));
-		FMemory::Memcpy(Wave->RawPCMData, Pcm.GetData(), ByteCount);
-
-		return Wave;
+		return Buffer;
 	}
 
 	/**
-	 * One instance of each kind, kept alive for the session.
+	 * The wave of each kind, synthesised on first use and kept for the run.
 	 *
-	 * TStrongObjectPtr rather than a bare pointer: these objects have no owner
-	 * in the world, so without a strong reference the garbage collector would
-	 * take them away between shots.
+	 * One wave per kind is enough however many shots are in the air at once:
+	 * the position each shot has been read up to lives on its own generator,
+	 * not on the wave they share. See UFRSoundWave.
 	 */
-	TMap<EFRSoundKind, TStrongObjectPtr<USoundWave>>& GetCache()
+	TMap<EFRSoundKind, UFRSoundWave*>& GetCache()
 	{
-		static TMap<EFRSoundKind, TStrongObjectPtr<USoundWave>> Cache;
+		static TMap<EFRSoundKind, UFRSoundWave*> Cache;
 		return Cache;
 	}
 }
 
 USoundBase* FRSound::Get(EFRSoundKind Kind)
 {
-	TMap<EFRSoundKind, TStrongObjectPtr<USoundWave>>& Cache = GetCache();
+	TMap<EFRSoundKind, UFRSoundWave*>& Cache = GetCache();
 
-	if (const TStrongObjectPtr<USoundWave>* Existing = Cache.Find(Kind))
+	if (UFRSoundWave** Found = Cache.Find(Kind))
 	{
-		return Existing->Get();
+		return *Found;
 	}
 
-	USoundWave* Wave = MakeWave(Kind);
-	if (!Wave)
+	const FFRPcmBuffer Samples = MakePcm(Kind);
+	if (!Samples.IsValid())
 	{
 		UE_LOG(LogFiringRange, Warning, TEXT("Could not generate sound %d."), static_cast<int32>(Kind));
 		return nullptr;
 	}
 
-	Cache.Add(Kind, TStrongObjectPtr<USoundWave>(Wave));
+	UFRSoundWave* Wave = NewObject<UFRSoundWave>();
+	if (!Wave)
+	{
+		return nullptr;
+	}
+
+	Wave->SetPcm(Samples, SampleRate);
+
+	// Rooted on purpose. The cache below is a plain static map, which the
+	// collector does not look inside, and a wave is meant to outlive every
+	// actor that asked for it - the level can be torn down and rebuilt without
+	// the gunshot being synthesised a second time.
+	Wave->AddToRoot();
+
+	Cache.Add(Kind, Wave);
+
 	return Wave;
 }

@@ -120,9 +120,14 @@ const FSliderStyle& FRUI::GetSliderStyle()
 
 TSharedRef<SWidget> FRUI::MakeMenuButton(const FText& Label, FOnClicked OnClicked, const FLinearColor& LabelColor)
 {
+	// Minimums, not exact sizes: the longest label on a menu is wider than a
+	// round number guessed in advance, and a fixed height cuts the bottom off
+	// every letter the moment the font is a pixel taller than it was assumed
+	// to be. The box grows to fit the text and never shrinks below the size
+	// that keeps the menu looking even.
 	return SNew(SBox)
-		.WidthOverride(360.0f)
-		.HeightOverride(56.0f)
+		.MinDesiredWidth(400.0f)
+		.MinDesiredHeight(56.0f)
 		[
 			SNew(SButton)
 			.ButtonStyle(&GetMenuButtonStyle())

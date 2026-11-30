@@ -438,9 +438,10 @@ application is damaged or cannot be verified, remove its quarantine attribute:
 xattr -cr Packaged/Mac/*.app
 ```
 
-> The code was written to be cross platform, but the project has not been built
-> on macOS yet. clang is stricter than the Visual Studio compiler, so the first
-> build may need small fixes.
+> The project has not been built on macOS yet, but it has been built on Linux,
+> with the same **clang** that Xcode uses. The code itself therefore already
+> compiles under clang: what is left on a Mac is platform difference — Metal
+> instead of Vulkan, and application signing — rather than language difference.
 
 ### Linux
 
