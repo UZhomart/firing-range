@@ -25,6 +25,7 @@ public class FiringRange : ModuleRules
 			"NavigationSystem", // navigation queries used by the target AI
 			"GameplayTasks",    // required transitively by AIModule
 			"PhysicsCore",      // surface types used by impact feedback
+			"AudioExtensions",  // sound wave proxies, needed to subclass a wave
 			"UMG",              // viewport widget management
 			"Slate",            // menu widgets
 			"SlateCore"         // brushes, fonts and styling primitives
