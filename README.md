@@ -48,7 +48,7 @@ Unreal Engine, Visual Studio и какие-либо лаунчеры для не
 
 | Ваша система | Что скачать | Что сделать |
 |---|---|---|
-| **Windows 10 / 11**, 64-bit | [FiringRange-Setup.exe](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Setup.exe) — 231 МБ | Запустить и нажимать «Далее». Игра появится в меню «Пуск» и на рабочем столе |
+| **Windows 10 / 11**, 64-bit | [FiringRange-Setup.exe](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Setup.exe) — 237 МБ | Запустить и нажимать «Далее». Игра появится в меню «Пуск» и на рабочем столе |
 | **Linux**, 64-bit | [FiringRange-Linux.tar.gz](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Linux.tar.gz) — 250 МБ | Распаковать и запустить `FiringRange-Linux/FiringRange.sh` |
 | **macOS** | готовой сборки нет | Собрать на самом Mac — см. [macOS](#macos) |
 
@@ -69,7 +69,7 @@ Unreal Engine, Visual Studio и какие-либо лаунчеры для не
 
 | | |
 |---|---|
-| **Размер** | 231 МБ установщик, около 380 МБ после установки |
+| **Размер** | 237 МБ установщик, около 380 МБ после установки |
 | **Конфигурация** | Shipping, Windows 64-bit |
 
 ### Linux — запуск

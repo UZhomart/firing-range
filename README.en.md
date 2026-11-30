@@ -49,7 +49,7 @@ everything the game requires is inside the package.
 
 | Your system | What to download | What to do |
 |---|---|---|
-| **Windows 10 / 11**, 64-bit | [FiringRange-Setup.exe](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Setup.exe) — 231 MB | Run it and keep pressing Next. The game appears in the Start menu and on the desktop |
+| **Windows 10 / 11**, 64-bit | [FiringRange-Setup.exe](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Setup.exe) — 237 MB | Run it and keep pressing Next. The game appears in the Start menu and on the desktop |
 | **Linux**, 64-bit | [FiringRange-Linux.tar.gz](https://github.com/UZhomart/firing-range/releases/latest/download/FiringRange-Linux.tar.gz) — 250 MB | Extract it and run `FiringRange-Linux/FiringRange.sh` |
 | **macOS** | no ready-made build | Build it on the Mac itself — see [macOS](#macos) |
 
@@ -70,7 +70,7 @@ Removing the game is ordinary: Settings, Apps, **Firing Range**, Uninstall.
 
 | | |
 |---|---|
-| **Size** | 231 MB installer, about 380 MB once installed |
+| **Size** | 237 MB installer, about 380 MB once installed |
 | **Configuration** | Shipping, Windows 64-bit |
 
 ### Linux — running
