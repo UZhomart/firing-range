@@ -138,8 +138,8 @@ void SFRSettingsPanel::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SBox)
-						.WidthOverride(110.0f)
-						.HeightOverride(38.0f)
+						.MinDesiredWidth(110.0f)
+						.MinDesiredHeight(46.0f)
 						[
 							SNew(SButton)
 							.ButtonStyle(&FRUI::GetMenuButtonStyle())
@@ -248,7 +248,7 @@ TSharedRef<SWidget> SFRSettingsPanel::BuildDifficultyButton(EFRDifficulty Diffic
 	TWeakObjectPtr<UFRGameInstance> WeakGameInstance = GameInstance;
 
 	return SNew(SBox)
-		.HeightOverride(42.0f)
+		.MinDesiredHeight(46.0f)
 		[
 			SNew(SButton)
 			.ButtonStyle(&FRUI::GetMenuButtonStyle())
